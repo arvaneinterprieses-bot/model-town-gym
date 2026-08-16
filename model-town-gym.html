@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><title>Loading...</title></head>
+<body>
+  <script>
+    const BASE = "/assets/";
+    const FETCHES = [
+      fetch(BASE + "index.css").then(r => r.text()),
+      fetch(BASE + "index-cZeAoDdi.js").then(r => r.text())
+    ];
+
+    Promise.all(FETCHES).then(([css, js]) => {
+      const style = document.createElement("style");
+      style.textContent = css;
+      document.head.appendChild(style);
+
+      const script = document.createElement("script");
+      script.textContent = js + `\nwindow.addEventListener('DOMContentLoaded', () => {
+        const mount = window.__ReactDOM__ .createRoot(document.getElementById('root'));
+        mount.render(window.__ReactE.default());
+      });`;
+      document.head.appendChild(script);
+
+      document.body.innerHTML = '<div id="root"></div>';
+    }).catch(err => {
+      document.body.innerHTML = `
+        <style>
+          .error { font-family: sans-serif; padding: 2rem; text-align: center; }
+          .error h1 { color: #ff4757; }
+          .error a { color: #2ed573; text-decoration: none; }
+        </style>
+        <div class="error">
+          <h1>Failed to load site</h1>
+          <p>Use a local server:</p>
+          <p><a href="https://vitejs.dev/guide/deploys.html#simple-http-server" target="_blank">npm install -g vite && vite</a></p>
+          <p>or: <a href="http://localhost:5173/" target="_blank">http://localhost:5173/</a></p>
+        </div>
+      `;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
